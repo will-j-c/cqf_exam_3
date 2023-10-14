@@ -16,7 +16,8 @@ import matplotlib.pyplot as plt
 # Metrics Plotting
 from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay
 
-#Classes
+# Classes
+
 
 class TimeSeriesData:
     """
@@ -43,7 +44,7 @@ class TimeSeriesData:
         close = self.df['Close']
         vol = self.df['Volume']
 
-        #Set the axis
+        # Set the axis
         plot_price = axes[0]
         plot_vol = axes[1]
 
@@ -61,8 +62,10 @@ class TimeSeriesData:
         plot_vol.yaxis.set_label_position('right')
 
         # Set the grid lines
-        plot_price.grid(axis='y', color='gainsboro', linestyle='-', linewidth=0.5)
-        plot_vol.grid(axis='y', color='gainsboro', linestyle='-', linewidth=0.5)
+        plot_price.grid(axis='y', color='gainsboro',
+                        linestyle='-', linewidth=0.5)
+        plot_vol.grid(axis='y', color='gainsboro',
+                      linestyle='-', linewidth=0.5)
 
         # Remove the top left borders
         for plot in [plot_price, plot_vol]:
@@ -77,9 +80,11 @@ class TimeSeriesData:
     def describe(self):
         return self.df.describe()
 
+
 class FinancialTimeSeriesClassifier:
     """
     """
+
     def __init__(self, X, y, testsize=0.2):
         self.testsize = testsize
         self.X = X
@@ -88,29 +93,50 @@ class FinancialTimeSeriesClassifier:
         self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(
             self.X, self.y, test_size=self.testsize, random_state=0, shuffle=False)
 
-    
     # Fit the training data and then predict y based on X_test. USe a pipeline for reproduction
+
     def fit_predict(self, estimator, transformer=None):
-        
+
         try:
             # Use a pipeline to create the model
             if transformer:
-                model = Pipeline([('scaler', transformer), ('classifier', estimator)])
+                model = Pipeline(
+                    [('scaler', transformer), ('classifier', estimator)])
             else:
                 model = Pipeline([('classifier', estimator)])
-            
+
             # Fit the model
             model.fit(self.X_train, self.y_train)
 
         except Exception as e:
             print(str(e))
-        
+
         self.y_pred_test = model.predict(self.X_test)
         self.y_pred_train = model.predict(self.X_train)
         self.model = model
-    
+
     def plot_confusion_matrix(self):
-        pass
+        confusion = ConfusionMatrixDisplay.from_estimator(
+            self.model,
+            self.X_test,
+            self.y_test,
+            display_labels=self.model.classes_
+        )
+        plt.title('Confusion matrix')
+        plt.show()
+
+    def plot_roc_curve(self):
+        roc = RocCurveDisplay.from_estimator(
+            self.model,
+            self.X_test,
+            self.y_test,
+            name = self.model['classifier']
+        )
+        plt.title("AUC-ROC Curve \n") 
+        plt.plot([0,1],[0,1],linestyle="--", label='Random 50:50') 
+        plt.legend() 
+        plt.show()
+
 
 # Functions
 
