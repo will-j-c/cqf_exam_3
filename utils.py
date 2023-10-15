@@ -99,11 +99,9 @@ class FinancialTimeSeriesClassifier:
 
         try:
             # Use a pipeline to create the model
+            model = Pipeline([('classifier', estimator)])
             if transformer:
-                model = Pipeline(
-                    [('scaler', transformer), ('classifier', estimator)])
-            else:
-                model = Pipeline([('classifier', estimator)])
+                model = Pipeline([('scaler', transformer), ('classifier', estimator)])
 
             # Fit the model
             model.fit(self.X_train, self.y_train)
