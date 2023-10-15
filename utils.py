@@ -130,11 +130,11 @@ class FinancialTimeSeriesClassifier:
             self.model,
             self.X_test,
             self.y_test,
-            name = self.model['classifier']
+            name=self.model['classifier']
         )
-        plt.title("AUC-ROC Curve \n") 
-        plt.plot([0,1],[0,1],linestyle="--", label='Random 50:50') 
-        plt.legend() 
+        plt.title("AUC-ROC Curve \n")
+        plt.plot([0, 1], [0, 1], linestyle="--", label='Random 50:50')
+        plt.legend()
         plt.show()
 
 
@@ -153,6 +153,8 @@ def create_features(time_series):
     df['GAP'] = df['Open'] / df['Close'].shift(1) - 1
     # Log return - natural log of % change in closing
     df['RET'] = np.log(df['Close'] / df['Close'].shift(1))
+    # Sigh of return
+    df['SIGN'] = np.where(df['RET'] < 0, -1, 1)
     # Create features for different time periods (numbers represent days)
     periods = [7, 14, 28]
     for i in periods:
@@ -162,8 +164,10 @@ def create_features(time_series):
         df['VCHG' + str(i)] = df['Volume'].pct_change(i)
         # Sum of log return over period
         df['RET' + str(i)] = df['RET'].rolling(i).sum()
-        # Return moving average
+        # Price moving average
         df['MA' + str(i)] = df['Close'].rolling(i).mean()
+        # Price EMA
+        df['EMA' + str(i)] = df['Close'].ewm(span=i, adjust=False).mean()
         # % change volume moving average
         df['VMA' + str(i)] = df['Volume'] / df['Volume'].rolling(i).mean()
         # open close mean
@@ -180,15 +184,22 @@ def create_features(time_series):
         # Lower bollinger band
         df['LB' + str(i)] = df['Close'].rolling(i).mean() - \
             df['Close'].rolling(i).std() * multiplier
+        # Momentum
+        df['MOM' + str(i)] = df['Close'] - df['Close'].shift(i)
     # Create our dependent variable we are attempting to predict (i.e. a signal that momentum us upward)
-    df['Label'] = np.where(df['RET'].shift(-1) > 0.0025, 1, 0)
+    # df['Label'] = np.where(df['RET'].shift(-1) > 0.0025, 1, 0)
     # Reorder the columns into alphabetical order for easier analysis and visualization
     new_column_order = df.columns.sort_values()
     df = df[new_column_order]
     # Drop NaN values and other features that we won't use
     df.dropna(inplace=True)
 
-    X = df.drop('Label', axis=1)
-    y = df['Label']
+    # X = df.drop('Label', axis=1)
+    # y = df['Label']
 
-    return X, y
+    return df
+
+def create_dependent_variable(X, threshold=0.0025):
+    df = X.copy()
+    df['Label'] = np.where(df['RET'].shift(-1) > threshold, 1, 0)
+    return df['Label']
