@@ -49,7 +49,7 @@ class TimeSeriesData:
         plot_vol = axes[1]
 
         # Plot the charts
-        plot_price.plot(close)
+        plot_price.plot(close, cmap='Dark2')
         plot_vol.bar(vol.index, vol, width=15, color='darkgrey')
         # Move the ticks to the right
         plot_price.yaxis.tick_right()
@@ -84,7 +84,6 @@ class TimeSeriesData:
 class FinancialTimeSeriesClassifier:
     """
     """
-
     def __init__(self, X, y, testsize=0.2):
         self.testsize = testsize
         self.X = X
@@ -118,7 +117,8 @@ class FinancialTimeSeriesClassifier:
             self.model,
             self.X_test,
             self.y_test,
-            display_labels=self.model.classes_
+            display_labels=self.model.classes_,
+            cmap='Dark2'
         )
         plt.title('Confusion matrix')
         plt.show()
@@ -132,7 +132,7 @@ class FinancialTimeSeriesClassifier:
         )
         plt.title("AUC-ROC Curve \n")
         plt.plot([0, 1], [0, 1], linestyle="--", label='Random 50:50')
-        plt.legend()
+        plt.legend(loc='upper center', bbox_to_anchor=(0.5, -0.05))
         plt.show()
 
 
