@@ -18,7 +18,6 @@ from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay
 
 # Classes
 
-
 class TimeSeriesData:
     """
     This class creates a TimeSeriesData object using the yfinance library. This object 
@@ -37,8 +36,8 @@ class TimeSeriesData:
 
     def plot(self):
         # Credit to this article for the basic flow for this method https://medium.com/analytics-vidhya/visualizing-historical-stock-price-and-volume-from-scratch-46029b2c5ef9
-        currency = self._Ticker.info['currency']
-        title = f'{self.ticker_name} - {self._Ticker.info["longName"]}'
+        currency = self._Ticker.fast_info['currency']
+        title = f'{self.ticker_name}'
         fig, axes = plt.subplots(2, 1, gridspec_kw={'height_ratios': [3, 1]})
         fig.tight_layout(pad=3)
         close = self.df['Close']
@@ -49,7 +48,7 @@ class TimeSeriesData:
         plot_vol = axes[1]
 
         # Plot the charts
-        plot_price.plot(close, cmap='Dark2')
+        plot_price.plot(close)
         plot_vol.bar(vol.index, vol, width=15, color='darkgrey')
         # Move the ticks to the right
         plot_price.yaxis.tick_right()
@@ -184,16 +183,12 @@ def create_features(time_series):
             df['Close'].rolling(i).std() * multiplier
         # Momentum
         df['MOM' + str(i)] = df['Close'] - df['Close'].shift(i)
-    # Create our dependent variable we are attempting to predict (i.e. a signal that momentum us upward)
-    # df['Label'] = np.where(df['RET'].shift(-1) > 0.0025, 1, 0)
+    
     # Reorder the columns into alphabetical order for easier analysis and visualization
     new_column_order = df.columns.sort_values()
     df = df[new_column_order]
     # Drop NaN values and other features that we won't use
     df.dropna(inplace=True)
-
-    # X = df.drop('Label', axis=1)
-    # y = df['Label']
 
     return df
 
