@@ -1,0 +1,15 @@
+artifact_uri: file:///home/boshlike/Documents/CQF/Assignments/exam_3/code/mlruns/0/a0864d94b4804c269c2b682a6ce00731/artifacts
+end_time: 1697381536332
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: a0864d94b4804c269c2b682a6ce00731
+run_name: intrigued-moose-532
+run_uuid: a0864d94b4804c269c2b682a6ce00731
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1697381535064
+status: 3
+tags: []
+user_id: boshlike

@@ -9,6 +9,7 @@ pandas = "*"
 numpy = "*"
 scikit-learn = "*"
 matplotlib = "*"
+mlflow = "*"
 
 [dev-packages]
 ipykernel = "*"
