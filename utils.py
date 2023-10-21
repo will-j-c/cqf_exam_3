@@ -20,7 +20,8 @@ from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay
 
 class TimeSeriesData:
     """
-    This class creates a TimeSeriesData object using the yfinance library. This object 
+    This class creates a TimeSeriesData object using the yfinance library. This object downloads the data and allows some
+    standard manipulations.  
     """
 
     def __init__(self, ticker_name, period='5y', interval='1d'):
@@ -48,7 +49,7 @@ class TimeSeriesData:
         plot_vol = axes[1]
 
         # Plot the charts
-        plot_price.plot(close)
+        plot_price.plot(close, color='green')
         plot_vol.bar(vol.index, vol, width=15, color='darkgrey')
         # Move the ticks to the right
         plot_price.yaxis.tick_right()
@@ -82,6 +83,8 @@ class TimeSeriesData:
 
 class FinancialTimeSeriesClassifier:
     """
+    Classifier class that takes 2 arrays, X and y, and allows various manipulations using tools from Scikit Learn. 
+    # Original reference Kannan Singaravelu, with some tweaks
     """
     def __init__(self, X, y, testsize=0.2):
         self.testsize = testsize
@@ -127,10 +130,11 @@ class FinancialTimeSeriesClassifier:
             self.model,
             self.X_test,
             self.y_test,
-            name=self.model['classifier']
+            name=self.model['classifier'],
+            color='green'
         )
         plt.title("AUC-ROC Curve \n")
-        plt.plot([0, 1], [0, 1], linestyle="--", label='Random 50:50')
+        plt.plot([0, 1], [0, 1], linestyle="--", label='Random 50:50', color='red')
         plt.legend(loc='upper center', bbox_to_anchor=(0.5, -0.05))
         plt.show()
 
